@@ -446,15 +446,15 @@ local UpdateDiscordLobby = function(data, actor)
     return
   end
   local fields = {
-    state="In an Online Lobby", partyId="groovestats:"..code,
-    smallImage="online", smallText="Online Lobby"
+    state=THEME:GetString("ScreenDiscordOptions", "InOnlineLobby"), partyId="groovestats:"..code,
+    smallImage="online", smallText=THEME:GetString("ScreenDiscordOptions", "OnlineLobby")
   }
   -- The secret carries only routing information, never the password.
   -- Admission (including password validation) remains server-owned.
   local protected = data.isPasswordProtected
   if type(protected) ~= "boolean" then protected = actor.discordLobbyProtected == true end
   fields.joinSecret = "itgmania:gs:2:"..(protected and "protected:" or "public:")..code
-  if protected then fields.smallText = "Online Lobby (password required)" end
+  if protected then fields.smallText = THEME:GetString("ScreenDiscordOptions", "ProtectedLobby") end
   local count = #(data.players or {})
   -- Prefer the server capacity; older lobby-state responses omit it.
   local capacity = tonumber(data.maxPlayers) or DEFAULT_LOBBY_CAPACITY
@@ -616,8 +616,8 @@ CreateOnlineHandler = function()
         self.discordPendingProtected = visibility == "protected"
         self.discordInviteTime = GetTimeSinceStart()
         SCREENMAN:SystemMessage(self.discordPendingProtected and
-          "Discord invite received (password required). Open Online Lobbies to join." or
-          "Discord invite received. Open Online Lobbies to join.")
+          THEME:GetString("ScreenDiscordOptions", "ProtectedInviteReceived") or
+          THEME:GetString("ScreenDiscordOptions", "InviteReceived"))
         self:queuecommand("ProcessDiscordJoin")
       end,
       ProcessDiscordJoinCommand=function(self)
