@@ -31,29 +31,22 @@ local header_height   = 80
 local notefield_width = GetNotefieldWidth()
 local sidepane_width  = _screen.w/2
 local sidepane_pos_x  = _screen.w * (player==PLAYER_1 and 0.75 or 0.25)
-
-if not IsUltraWide or (IsUltraWide and NoteFieldIsCentered)  then
-	if NoteFieldIsCentered and (IsUsingWideScreen() or IsUltraWide) then
-		sidepane_width = (_screen.w - GetNotefieldWidth()) / 2
-
-		if player==PLAYER_1 then
-			sidepane_pos_x = _screen.cx + notefield_width + (sidepane_width-notefield_width)/2
-		else
-			sidepane_pos_x = _screen.cx - notefield_width - (sidepane_width-notefield_width)/2
-		end
-		
-		if stylename == "double" then sidepane_pos_x = _screen.cx; end
+if NoteFieldIsCentered and (IsUsingWideScreen() or IsUltraWide) then
+	sidepane_width = (_screen.w - GetNotefieldWidth()) / 2
+	if player == PLAYER_1 then
+		sidepane_pos_x = _screen.cx + notefield_width + (sidepane_width - notefield_width) / 2
+	else
+		sidepane_pos_x = _screen.cx - notefield_width - (sidepane_width - notefield_width) / 2
 	end
-
--- ultrawide or wider
-else
-	if #GAMESTATE:GetHumanPlayers() > 1 then
-		sidepane_width = _screen.w/5
-		if player==PLAYER_1 then
-			sidepane_pos_x = sidepane_width/2
-		else
-			sidepane_pos_x = _screen.w - (sidepane_width/2)
-		end
+	if stylename == "double" then
+		sidepane_pos_x = _screen.cx
+	end
+elseif IsUltraWide and #GAMESTATE:GetHumanPlayers() > 1 then
+	sidepane_width = _screen.w / 5
+	if player == PLAYER_1 then
+		sidepane_pos_x = sidepane_width / 2
+	else
+		sidepane_pos_x = _screen.w - sidepane_width / 2
 	end
 end
 
