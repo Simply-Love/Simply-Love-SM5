@@ -566,10 +566,15 @@ local Overrides = {
 		ExportOnChange = true,
 		SaveSelections = function(self, list, pn)
 			local mods = SL[ToEnumShortString(pn)].ActiveModifiers
+			local oldTilt = mods.JudgmentTilt
 			for i, value in ipairs(self.Values) do
 				mods[value] = list[i]
 			end
-			MESSAGEMAN:Broadcast("PlayerOptionsVisibilityChanged")
+			-- ExportOnChange also runs when moving the cursor without toggling a choice.
+			-- Redrawing then resets focus to the row's first item.
+			if mods.JudgmentTilt ~= oldTilt then
+				MESSAGEMAN:Broadcast("PlayerOptionsVisibilityChanged")
+			end
 		end,
 		Values = function()
 			local vals = {}
@@ -636,10 +641,14 @@ local Overrides = {
 		Values = { "None", "Colorful", "Monochrome", "Text" },
 		ExportOnChange = true,
 		SaveSelections = function(self, list, pn)
+			local mods = SL[ToEnumShortString(pn)].ActiveModifiers
+			local oldValue = mods.ErrorBar
 			for i, value in ipairs(self.Values) do
-				if list[i] then SL[ToEnumShortString(pn)].ActiveModifiers.ErrorBar = value; break end
+				if list[i] then mods.ErrorBar = value; break end
 			end
-			MESSAGEMAN:Broadcast("PlayerOptionsVisibilityChanged")
+			if mods.ErrorBar ~= oldValue then
+				MESSAGEMAN:Broadcast("PlayerOptionsVisibilityChanged")
+			end
 		end,
 	},
 	-------------------------------------------------------------------------
@@ -681,10 +690,14 @@ local Overrides = {
 		Values = { "None", "8th", "12th", "16th", "24th", "32nd" },
 		ExportOnChange = true,
 		SaveSelections = function(self, list, pn)
+			local mods = SL[ToEnumShortString(pn)].ActiveModifiers
+			local oldValue = mods.MeasureCounter
 			for i, value in ipairs(self.Values) do
-				if list[i] then SL[ToEnumShortString(pn)].ActiveModifiers.MeasureCounter = value; break end
+				if list[i] then mods.MeasureCounter = value; break end
 			end
-			MESSAGEMAN:Broadcast("PlayerOptionsVisibilityChanged")
+			if mods.MeasureCounter ~= oldValue then
+				MESSAGEMAN:Broadcast("PlayerOptionsVisibilityChanged")
+			end
 		end,
 	},
 	-------------------------------------------------------------------------
