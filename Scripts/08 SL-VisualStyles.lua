@@ -17,6 +17,18 @@ function VisualStyles.Register(definition, root)
 		throwVisualStyleError("duplicate id " .. id)
 		return false
 	end
+	if definition.overrideHolidayCheer ~= nil then
+		if type(definition.overrideHolidayCheer) ~= "table" then
+			throwVisualStyleError(id .. ": overrideHolidayCheer must be a table")
+			return false
+		end
+		for name, enabled in pairs(definition.overrideHolidayCheer) do
+			if (name ~= "visuals" and name ~= "sound") or type(enabled) ~= "boolean" then
+				throwVisualStyleError(id .. ": overrideHolidayCheer needs boolean visuals and sound settings")
+				return false
+			end
+		end
+	end
 	local foreground = definition.textColorOverBackground
 	if foreground == nil then foreground = { default = Color.White, rainbowMode = Color.Black } end
 	if type(foreground) ~= "table" then

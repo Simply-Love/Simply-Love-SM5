@@ -467,8 +467,10 @@ end
 -- -----------------------------------------------------------------------
 -- the best way to spread holiday cheer is singing loud for all to hear
 
-HolidayCheer = function()
-	return (PREFSMAN:GetPreference("EasterEggs") and MonthOfYear()==11)
+HolidayCheer = function(effect)
+	if not PREFSMAN:GetPreference("EasterEggs") or MonthOfYear() ~= 11 then return false end
+	local overrides = GetVisualStyle().overrideHolidayCheer
+	return not (overrides and overrides[effect or "visuals"])
 end
 
 DarkUI = function()
