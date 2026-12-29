@@ -289,7 +289,9 @@ return Def.ActorFrame{
 						end,
 						SetCommand=function(self, params)
 							if params and params.index and avatars[params.index] then
-								self:Load(avatars[params.index]):visible(true)
+								-- scaletoclipped() enables texture wrapping when the image loads.
+								-- Clamp transparent edges so filtering cannot sample the opposite edge.
+								self:Load(avatars[params.index]):texturewrapping(false):visible(true)
 							else
 								self:visible(false)
 							end
