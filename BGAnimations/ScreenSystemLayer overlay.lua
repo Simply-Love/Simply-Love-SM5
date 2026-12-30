@@ -474,8 +474,15 @@ t[#t+1] = Def.ActorFrame{
 	},
 
 	RequestResponseActor(5, 0)..{
+		RetryRequestCommand=function(self)
+			self.retryScheduled = false
+			if not self.request_handler and not SL.GrooveStats.IsConnected then
+				self:playcommand("SendRequest")
+			end
+		end,
 		SendRequestCommand=function(self)
 			if ThemePrefs.Get("EnableGrooveStats") then
+				self.retryScheduled = false
 				-- These default to false, but may have changed throughout the game's lifetime.
 				-- Reset these variable before making a request.
 				SL.GrooveStats.GetScores = false
@@ -485,7 +492,20 @@ t[#t+1] = Def.ActorFrame{
 					endpoint="?action=newSession&chartHashVersion="..SL.GrooveStats.ChartHashVersion,
 					method="GET",
 					timeout=10,
-					callback=NewSessionRequestProcessor,
+					callback=function(res, gsInfo)
+						NewSessionRequestProcessor(res, gsInfo)
+						local code = res.statusCode
+						local error = res.error and ToEnumShortString(res.error)
+						-- Startup can precede DHCP and DNS. Retry temporary network and
+						-- server failures without waiting for another visit to the title screen.
+						if not SL.GrooveStats.IsConnected and ThemePrefs.Get("EnableGrooveStats")
+							and (error == "CannotConnect" or error == "CannotCreateSocket"
+								or error == "Timeout" or code == 429 or (code and code >= 500))
+							and not self.retryScheduled then
+							self.retryScheduled = true
+							self:sleep(code == 429 and 10 or 2):queuecommand("RetryRequest")
+						end
+					end,
 					args=self:GetParent()
 				})
 			end
